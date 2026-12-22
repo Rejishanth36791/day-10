@@ -74,5 +74,113 @@
     </ul>
 
   </div>
+
+<script>
+    //dom_input_ref
+    const passwordInput = document.getElementById("passwordInput");
+    //dom_toggle_btn
+    const toggleBtn = document.getElementById("toggleBtn");
+    //dom_bar_ref
+    const strengthBar = document.getElementById("strengthBar");
+    //dom_badge_ref
+    const strengthBadge = document.getElementById("strengthBadge");
+    //dom_message_ref
+    const validationMessage = document.getElementById("validationMessage");
+
+    //dom_rule_refs
+    const ruleLength = document.getElementById("ruleLength");
+    const ruleUpper = document.getElementById("ruleUpper");
+    const ruleNumber = document.getElementById("ruleNumber");
+    const ruleSpecial = document.getElementById("ruleSpecial");
+
+    //toggle_password_visibility
+    toggleBtn.addEventListener("click", () => {
+      //check_current_type
+      const isHidden = passwordInput.type === "password";
+      //switch_input_type
+      passwordInput.type = isHidden ? "text" : "password";
+      //update_button_text
+      toggleBtn.textContent = isHidden ? "Hide" : "Show";
+    });
+
+    //helper_update_rule_style
+    function setRuleState(element, passed) {
+      //conditional_class_update
+      if (passed) {
+        element.className = "text-green-600 font-medium";
+      } else {
+        element.className = "text-slate-500";
+      }
+    }
+
+    //main_checker_function
+    function checkPasswordStrength() {
+      //string_trim_method
+      const value = passwordInput.value.trim();
+      //string_length_check
+      const hasLength = value.length >= 8;
+      //string_match_uppercase
+      const hasUpper = value.match(/[A-Z]/) !== null;
+      //string_match_number
+      const hasNumber = value.match(/[0-9]/) !== null;
+      //string_match_special
+      const hasSpecial = value.match(/[^A-Za-z0-9]/) !== null;
+
+      //update_checklist_dom
+      setRuleState(ruleLength, hasLength);
+      setRuleState(ruleUpper, hasUpper);
+      setRuleState(ruleNumber, hasNumber);
+      setRuleState(ruleSpecial, hasSpecial);
+
+      //empty_input_guard
+      if (value.length === 0) {
+        strengthBar.style.width = "0%";
+        strengthBar.className = "h-full w-0 bg-red-500 rounded-full transition-all duration-300 ease-out";
+        strengthBadge.textContent = "None";
+        strengthBadge.className = "font-semibold text-slate-400";
+        validationMessage.textContent = "Start typing to check requirements.";
+        validationMessage.className = "text-sm text-slate-500";
+        return;
+      }
+
+      //calculate_score
+      let score = 0;
+      if (hasLength) score += 1;
+      if (hasUpper) score += 1;
+      if (hasNumber) score += 1;
+      if (hasSpecial) score += 1;
+
+      //conditional_strength_branches
+      if (score <= 1) {
+        //weak_red
+        strengthBar.style.width = "33%";
+        strengthBar.className = "h-full bg-red-500 rounded-full transition-all duration-300 ease-out";
+        strengthBadge.textContent = "Weak";
+        strengthBadge.className = "font-semibold text-red-600";
+        validationMessage.textContent = "Too weak: add length, capitals, numbers, or symbols.";
+        validationMessage.className = "text-sm text-red-600";
+      } else if (score <= 3) {
+        //medium_yellow
+        strengthBar.style.width = "66%";
+        strengthBar.className = "h-full bg-yellow-500 rounded-full transition-all duration-300 ease-out";
+        strengthBadge.textContent = "Medium";
+        strengthBadge.className = "font-semibold text-yellow-600";
+        validationMessage.textContent = "Getting closer: complete all 4 checks for strong.";
+        validationMessage.className = "text-sm text-yellow-600";
+      } else {
+        //strong_green
+        strengthBar.style.width = "100%";
+        strengthBar.className = "h-full bg-green-600 rounded-full transition-all duration-300 ease-out";
+        strengthBadge.textContent = "Strong";
+        strengthBadge.className = "font-semibold text-green-600";
+        validationMessage.textContent = "Strong password: all requirements met.";
+        validationMessage.className = "text-sm text-green-600";
+      }
+    }
+
+    //listen_for_typing
+    passwordInput.addEventListener("input", checkPasswordStrength);
+  </script>
+  
 </body>
 </html>
